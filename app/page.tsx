@@ -122,6 +122,8 @@ type Project = {
   status?: string;
   clips?: string[];
   poster?: string;
+  stills?: string[];
+  figure?: { src: string; alt: string };
 };
 
 const projects: Project[] = [
@@ -137,6 +139,7 @@ const projects: Project[] = [
     report: '/SeedSmash-Technical-Report.pdf',
     clips: [1, 2, 3, 4].map((n) => `/clips/seedsmash-${n}.mp4`),
     poster: '/clips/seedsmash-poster.jpg',
+    stills: ['/projects/seedsmash-bot-editor.jpg', '/projects/seedsmash-bot-stats.jpg'],
   },
   {
     name: 'Atalante',
@@ -167,6 +170,7 @@ const projects: Project[] = [
     details:
       'Combines population-based training, genetic operators (mutation, crossover), and simulated tournaments. Players are trained with V-trace and ranked by Elo.',
     href: 'https://github.com/villinvic/Georges',
+    figure: { src: '/projects/georges-population-elo.png', alt: 'Elo ratings of the Georges population, one icon per player.' },
     cta: 'View on GitHub',
   },
 ];
@@ -258,7 +262,7 @@ export default function Home() {
             const expandable = Boolean(project.details || project.steps);
             return (
               <article
-                className={`project-card${hasClips(project) ? ' project-feature' : ''}`}
+                className={`project-card${hasClips(project) ? ' project-feature' : ''}${project.figure ? ' has-figure' : ''}`}
                 key={project.name}
                 tabIndex={expandable ? 0 : undefined}
               >
@@ -287,7 +291,11 @@ export default function Home() {
                     </div>
                   </div>
                 )}
-                {project.clips && hasClips(project) && <ClipPlaylist clips={project.clips} poster={project.poster} label={project.name} />}
+                {project.figure && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="project-figure" src={project.figure.src} alt={project.figure.alt} loading="lazy" />
+                )}
+                {project.clips && hasClips(project) && <ClipPlaylist clips={project.clips} stills={project.stills} poster={project.poster} label={project.name} />}
               </article>
             );
           })}
