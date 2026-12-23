@@ -181,7 +181,9 @@ const projects: Project[] = [
 
 const hasClips = (project: Project) => Boolean(project.clips?.length);
 // Most recent first, by start year, like the publication list.
-const projectsByYear = [...projects].sort((a, b) => parseInt(b.meta, 10) - parseInt(a.meta, 10));
+// Display order, chosen by hand: the current project first, then SeedSmash and the framework behind it.
+const projectOrder = ['Atalante', 'SeedSmash', 'Polaris', 'Georges'];
+const projectsByYear = [...projects].sort((a, b) => projectOrder.indexOf(a.name) - projectOrder.indexOf(b.name));
 
 export default function Home() {
   return (
