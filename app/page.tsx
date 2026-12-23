@@ -172,8 +172,8 @@ const projects: Project[] = [
 ];
 
 const hasClips = (project: Project) => Boolean(project.clips?.length);
-// An odd number of regular cards leaves a gap in the two-column grid; the "more" tile fills it.
-const moreAsTile = projects.filter((project) => !hasClips(project)).length % 2 === 1;
+// Most recent first, by start year, like the publication list.
+const projectsByYear = [...projects].sort((a, b) => parseInt(b.meta, 10) - parseInt(a.meta, 10));
 
 export default function Home() {
   return (
@@ -254,7 +254,7 @@ export default function Home() {
       <section className="section split" id="projects">
         <p className="section-label">Selected projects</p>
         <div className="section-body project-grid">
-          {projects.map((project) => {
+          {projectsByYear.map((project) => {
             const expandable = Boolean(project.details || project.steps);
             return (
               <article
@@ -268,18 +268,6 @@ export default function Home() {
                     <span>{project.meta}</span>
                   </div>
                   <p>{project.description}</p>
-                  {expandable && (
-                    <div className="project-details">
-                      <div>
-                        {project.details && <p>{project.details}</p>}
-                        {project.steps && (
-                          <ol className="project-steps">
-                            {project.steps.map((step) => <li key={step}>{step}</li>)}
-                          </ol>
-                        )}
-                      </div>
-                    </div>
-                  )}
                   <div className="project-links">
                     {project.href && <a href={project.href}>{project.cta} <span aria-hidden="true">↗</span></a>}
                     {project.report && <a href={project.report} download>Technical report <span aria-hidden="true">↓</span></a>}
@@ -287,11 +275,23 @@ export default function Home() {
                     {expandable && <span className="project-hint" aria-hidden="true">Details +</span>}
                   </div>
                 </div>
+                {expandable && (
+                  <div className="project-details">
+                    <div>
+                      {project.details && <p>{project.details}</p>}
+                      {project.steps && (
+                        <ol className="project-steps">
+                          {project.steps.map((step) => <li key={step}>{step}</li>)}
+                        </ol>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {project.clips && hasClips(project) && <ClipPlaylist clips={project.clips} poster={project.poster} label={project.name} />}
               </article>
             );
           })}
-          <a className={moreAsTile ? 'project-card project-more' : 'text-link more-projects'} href="https://github.com/villinvic">
+          <a className="text-link more-projects" href="https://github.com/villinvic">
             <span>More projects on GitHub <span aria-hidden="true">→</span></span>
           </a>
         </div>
