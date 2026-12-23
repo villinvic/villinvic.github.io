@@ -156,30 +156,35 @@ nav a:hover, .hero-links a:hover, .text-link:hover, footer a:hover { color: var(
 .project-stage .project-topline > span { color: #d1d5db; }
 .stage-media { aspect-ratio: 16 / 9; }
 .stage-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.stage-media.is-shots { aspect-ratio: auto; }
-.stage-shot { display: flex; justify-content: center; padding: 84px 32px 54px; }
-.stage-shot img { display: block; max-width: 100%; max-height: 600px; width: auto; height: auto; border-radius: 4px; }
+.stage-view { position: relative; }
+.stage-shot { display: block; width: 100%; height: 100%; padding: 16px 32px 16px 0; border: 0; background: none; cursor: zoom-in; }
+.stage-shot img { display: block; height: 100%; width: auto; max-width: 64%; margin-left: auto; object-fit: contain; object-position: right center; border-radius: 4px; }
 .stage-chart { padding: 84px 32px 8px; }
 .project-stage .project-details { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; padding: 84px 32px 48px; background: rgba(5, 8, 15, .84); transform: none; align-self: stretch; color: #e5e7eb; font-size: .98rem; pointer-events: none; }
 .project-stage .project-details > div { max-width: 560px; }
-/* Pointing at the stage controls keeps the visual clear. */
-.project-card.has-stage:has(.stage-controls:hover) .project-details { opacity: 0; }
+/* Cards with clips or screenshots: only the visual itself reacts to the pointer, never the bar or the text. */
+.project-card:has(.stage-view) .project-details { opacity: 0; }
+.project-card .stage-view:hover .project-details { opacity: 1; }
+.project-card:has(.stage-view) .project-hint { display: none; }
 .has-stage .project-text { padding: 22px 32px 28px; flex-direction: row; align-items: baseline; gap: 14px 36px; flex-wrap: wrap; }
 .has-stage .project-text > p { flex: 1 1 380px; max-width: none; margin: 0; font-size: 1rem; }
 .has-stage .project-links { margin: 0; padding: 0; }
 .has-stage .project-hint { margin-left: 0; }
 
-.stage-controls { position: absolute; inset: auto 0 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; }
-.stage-controls button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.stage-channels { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(5, 8, 15, .72); backdrop-filter: blur(6px); }
-.stage-channels button { padding: 3px 11px; border-radius: 999px; font: .68rem var(--font-geist-mono), monospace; color: #d1d5db; }
-.stage-channels button:hover { color: #fff; }
-.stage-channels button.is-active { background: rgba(255, 255, 255, .16); color: #fff; }
-.stage-dots { display: flex; gap: 8px; margin-left: auto; }
-.stage-dots button { width: 22px; height: 14px; position: relative; }
-.stage-dots button::after { content: ''; position: absolute; inset: 6px 0 5px; border-radius: 2px; background: rgba(255, 255, 255, .45); box-shadow: 0 0 4px rgba(0, 0, 0, .6); transition: background-color .18s ease; }
-.stage-dots button:hover::after { background: rgba(255, 255, 255, .8); }
-.stage-dots button.is-active::after { background: var(--pink-bright); }
+.stage-controls { display: flex; align-items: center; gap: 18px; padding: 10px 32px; border-bottom: 1px solid var(--line); font: .72rem var(--font-geist-mono), monospace; color: var(--muted); }
+.stage-controls button { border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; white-space: nowrap; }
+.stage-pager span { white-space: nowrap; }
+.stage-controls button:hover { color: #fff; }
+.stage-channels { display: flex; gap: 4px; margin-left: -12px; }
+.stage-channels button { padding: 5px 12px; border-radius: 999px; }
+.stage-channels button.is-active { background: rgba(255, 255, 255, .12); color: #fff; }
+.stage-controls::after { content: 'Hover the visual for details'; order: 1; margin-left: auto; opacity: .7; }
+.stage-enlarge { order: 2; padding: 5px 0; }
+.stage-pager { order: 3; display: flex; align-items: center; gap: 4px; }
+.stage-pager button { padding: 4px 8px; font-size: .95rem; }
+.stage-zoom { max-width: 94vw; max-height: 94vh; padding: 0; border: 0; border-radius: 6px; background: #05080f; cursor: zoom-out; }
+.stage-zoom::backdrop { background: rgba(3, 6, 12, .88); }
+.stage-zoom img { display: block; max-width: 94vw; max-height: 94vh; }
 
 .elo-ladder { margin: 0; }
 .elo-ladder svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -228,9 +233,16 @@ footer p { margin: 0; }
   .project-stage .project-details > div::before { height: 18px; }
   .stage-chart .project-details { padding: 0; }
   .project-stage .project-topline { padding: 20px 25px 36px; }
-  .stage-shot { padding: 66px 12px 48px; }
+  .project-stage:has(.stage-view) { display: flex; flex-direction: column; }
+  .stage-view { display: contents; }
+  .stage-controls { order: 1; }
+  .project-stage .stage-view .project-details { order: 2; opacity: 1; }
+  .stage-controls::after { content: none; }
+  .stage-enlarge { margin-left: auto; }
+  .stage-shot { padding: 58px 12px 10px; }
+  .stage-shot img { max-width: 100%; margin-inline: auto; object-position: center; }
   .stage-chart { padding: 74px 25px 4px; }
-  .stage-controls { position: static; margin-top: -40px; padding: 0 25px; height: 40px; position: relative; }
+  .stage-controls { padding: 8px 25px; gap: 12px; }
   .has-stage .project-text { padding: 20px 25px 24px; }
   .has-stage .project-text > p { flex-basis: 100%; }
   footer { grid-template-columns: 1fr auto; min-height: 0; }

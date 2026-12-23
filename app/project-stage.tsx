@@ -1,25 +1,29 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export type Channel = { label: string; clips?: string[]; images?: { src: string; alt: string }[] };
 
-// The visual stage of a project card. Clips play back to back; screenshots are shown one at a time, large.
-export function ProjectStage({ channels, poster, label }: { channels: Channel[]; poster?: string; label: string }) {
+// The visual of a project card: a fixed-size stage, with its controls in a bar under it.
+// Children (the project details) are laid over the visual while it is hovered.
+// Clips play back to back. Screenshots are browsed by hand and open full size on click.
+export function ProjectStage({ channels, poster, label, children }: { channels: Channel[]; poster?: string; label: string; children?: ReactNode }) {
   const [channel, setChannel] = useState(0);
   const [index, setIndex] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
+  const zoom = useRef<HTMLDialogElement>(null);
   const { clips, images } = channels[channel];
   const count = clips?.length ?? images?.length ?? 0;
 
   useEffect(() => {
-    // Visitors who ask for reduced motion get a still frame and no automatic changes.
+    // Visitors who ask for reduced motion get a still frame instead of moving video.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (clips) video.current?.play().catch(() => {});
   }, [channel, index, clips]);
 
   return (
     <>
+      <div className="stage-view">
       <div className={`stage-media${images ? ' is-shots' : ''}`}>
         {clips && (
           <video
@@ -36,11 +40,13 @@ export function ProjectStage({ channels, poster, label }: { channels: Channel[];
           />
         )}
         {images && (
-          <a className="stage-shot" href={images[index].src} target="_blank" rel="noreferrer" title="Open full size">
+          <button type="button" className="stage-shot" onClick={() => zoom.current?.showModal()} aria-label={`Enlarge: ${images[index].alt}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img key={images[index].src} src={images[index].src} alt={images[index].alt} />
-          </a>
+          </button>
         )}
+      </div>
+      {children}
       </div>
       <div className="stage-controls">
         {channels.length > 1 && (
@@ -58,21 +64,21 @@ export function ProjectStage({ channels, poster, label }: { channels: Channel[];
             ))}
           </div>
         )}
+        {images && <button type="button" className="stage-enlarge" onClick={() => zoom.current?.showModal()}>Enlarge ⤢</button>}
         {count > 1 && (
-          <div className="stage-dots" role="group" aria-label={`${channels[channel].label} items`}>
-            {Array.from({ length: count }, (_, dot) => (
-              <button
-                type="button"
-                key={dot}
-                className={dot === index ? 'is-active' : undefined}
-                onClick={() => setIndex(dot)}
-                aria-label={`Show item ${dot + 1}`}
-                aria-current={dot === index}
-              />
-            ))}
+          <div className="stage-pager">
+            <button type="button" onClick={() => setIndex((current) => (current - 1 + count) % count)} aria-label="Previous">←</button>
+            <span>{index + 1} / {count}</span>
+            <button type="button" onClick={() => setIndex((current) => (current + 1) % count)} aria-label="Next">→</button>
           </div>
         )}
       </div>
+      {images && (
+        <dialog className="stage-zoom" ref={zoom} onClick={() => zoom.current?.close()} aria-label={images[index].alt}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={images[index].src} alt={images[index].alt} />
+        </dialog>
+      )}
     </>
   );
 }

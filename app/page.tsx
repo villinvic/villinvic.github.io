@@ -296,9 +296,9 @@ export default function Home() {
                 {staged && (
                   <div className={`project-stage${project.chart ? ' stage-chart' : ''}`}>
                     {topline}
-                    {channels.length > 0 && <ProjectStage channels={channels} poster={project.poster} label={project.name} />}
+                    {channels.length > 0 && <ProjectStage channels={channels} poster={project.poster} label={project.name}>{details}</ProjectStage>}
                     {project.chart}
-                    {details}
+                    {project.chart && details}
                   </div>
                 )}
                 <div className="project-text">
