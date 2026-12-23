@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ClipPlaylist } from './clip-playlist';
 
 const SCHOLAR = 'https://scholar.google.com/citations?user=A1g8314AAAAJ&hl=en';
 
@@ -29,9 +30,9 @@ const bioRight: ReactNode[] = [
 const bioLeft: ReactNode[] = [
   <>
     <strong>Beyond standard research</strong>, I work on solving notoriously hard video games with AI
-    (Minecraft, Super Smash Bros. Melee, Pokémon Red) under human constraints, e.g. no privileged
+    (Minecraft, Super Smash Bros. Melee, Pokémon Red, …) under human constraints, e.g. no privileged
     actions or information, and realistic reaction times. I have two reasons for this. (1) These
-    games are a testbed for my research: they demand complex strategies, and getting agents to
+    games are incredible testbeds for research: they demand complex strategies, and getting agents to
     learn and model them means pushing today’s limits of AI with little available compute. (2) The
     agents are useful to players: they can be sparring partners, a way to explore new strategies,
     and a user-friendly way to experiment with AI. For example, my project SeedSmash lets anyone
@@ -113,26 +114,36 @@ type Project = {
   name: string;
   meta: string;
   description: string;
+  details?: string;
   steps?: string[];
   href?: string;
   cta?: string;
   report?: string;
   status?: string;
   clips?: string[];
-  wide?: boolean;
+  poster?: string;
 };
-
-// Twitch only plays embeds on the domains listed as `parent`.
-const clipSrc = (slug: string) =>
-  `https://clips.twitch.tv/embed?clip=${slug}&parent=villinvic.github.io&parent=localhost&autoplay=false`;
 
 const projects: Project[] = [
   {
+    name: 'SeedSmash',
+    meta: '2022—Present',
+    description:
+      'An open tournament where anyone designs a reinforcement learning agent, watches it learn, and sees it compete in Super Smash Bros. Melee.',
+    details:
+      'Agents are recurrent networks that pick from a 50-dimensional action space 20 times per second, on rich observations delayed by 200 ms to emulate human reaction time. Training generates nearly 3 hours of gameplay per minute and covers up to 15 agents at once. The population has to stay stable as it learns: dominant agents must keep performing, and dominated ones must keep improving against stronger opponents instead of giving up.',
+    href: 'https://seedsmash.ai',
+    cta: 'Visit SeedSmash',
+    report: '/SeedSmash-Technical-Report.pdf',
+    clips: [1, 2, 3, 4].map((n) => `/clips/seedsmash-${n}.mp4`),
+    poster: '/clips/seedsmash-poster.jpg',
+  },
+  {
     name: 'Atalante',
     meta: '2026—Present',
-    wide: true,
     description:
-      'A 20-million-parameter model trained to speedrun Minecraft from pixels (Random Seed Glitchless, official MCSR format). Possibly the first AI agent to finish the game consistently in under 10 minutes.',
+      'A 20-million-parameter model that speedruns Minecraft from pixels. It may soon be the first AI agent to finish the game consistently in under 10 minutes.',
+    details: 'Random Seed Glitchless, official MCSR format. The training pipeline has three stages.',
     steps: [
       'Label 12,000 hours of top human speedrunner gameplay with keyboard and mouse inputs, using an inverse dynamics model.',
       'Pretrain a behaviour model on those labels with behavioural cloning.',
@@ -141,38 +152,28 @@ const projects: Project[] = [
     status: 'To be publicly revealed soon.',
   },
   {
-    name: 'SeedSmash',
-    meta: '2022—Present',
-    wide: true,
-    description:
-      'An open multi-agent reinforcement learning tournament where people design agents, watch them learn, and see them compete in Super Smash Bros. Melee.',
-    href: 'https://seedsmash.ai',
-    cta: 'Visit SeedSmash',
-    report: '/SeedSmash-Technical-Report.pdf',
-    clips: [
-      'BlushingDelightfulDragonfruitRaccAttack-v1DCZEHWgcEX0XsF',
-      'BlitheSmilingFiddleheadsPJSugar-Fry-KPUB7Y-BH85d',
-      'DoubtfulOutstandingBillPMSTwin-S12-p3yUyzvCjfUi',
-      'AnnoyingImportantSaladMikeHogu-aFmdR8-YaBVsVYob',
-    ],
-  },
-  {
     name: 'Polaris',
     meta: '2024—2026',
-    description:
-      'A modular distributed deep-RL framework for asynchronous rollouts, batched inference, adaptive policies, and large-scale multi-agent experiments.',
+    description: 'The deep multi-agent reinforcement learning framework behind SeedSmash and my research.',
+    details:
+      'Modular and distributed, with asynchronous rollouts, batched inference, adaptive policies, and large-scale multi-agent experiments.',
     href: 'https://github.com/villinvic/Polaris',
     cta: 'View on GitHub',
   },
   {
     name: 'Georges',
     meta: '2021—2022',
-    description:
-      'The predecessor of SeedSmash: an evolutionary reinforcement learning framework combining population-based training, genetic operators, and simulated tournaments to train teams for 2 vs 2 Super Smash Bros. Melee.',
+    description: 'The predecessor of SeedSmash: evolutionary reinforcement learning for 2 vs 2 Super Smash Bros. Melee.',
+    details:
+      'Combines population-based training, genetic operators (mutation, crossover), and simulated tournaments. Players are trained with V-trace and ranked by Elo.',
     href: 'https://github.com/villinvic/Georges',
     cta: 'View on GitHub',
   },
 ];
+
+const hasClips = (project: Project) => Boolean(project.clips?.length);
+// An odd number of regular cards leaves a gap in the two-column grid; the "more" tile fills it.
+const moreAsTile = projects.filter((project) => !hasClips(project)).length % 2 === 1;
 
 export default function Home() {
   return (
@@ -253,34 +254,45 @@ export default function Home() {
       <section className="section split" id="projects">
         <p className="section-label">Selected projects</p>
         <div className="section-body project-grid">
-          {projects.map((project) => (
-            <article className={`project-card${project.wide ? ' project-wide' : ''}`} key={project.name}>
-              <div className="project-topline">
-                <h2>{project.name}</h2>
-                <span>{project.meta}</span>
-              </div>
-              <p>{project.description}</p>
-              {project.steps && (
-                <ol className="project-steps">
-                  {project.steps.map((step) => <li key={step}>{step}</li>)}
-                </ol>
-              )}
-              {project.clips && project.clips.length > 0 && (
-                <div className="project-clips">
-                  {project.clips.map((slug) => (
-                    <iframe key={slug} src={clipSrc(slug)} title={`${project.name} clip`} loading="lazy" allowFullScreen />
-                  ))}
+          {projects.map((project) => {
+            const expandable = Boolean(project.details || project.steps);
+            return (
+              <article
+                className={`project-card${hasClips(project) ? ' project-feature' : ''}`}
+                key={project.name}
+                tabIndex={expandable ? 0 : undefined}
+              >
+                <div className="project-text">
+                  <div className="project-topline">
+                    <h2>{project.name}</h2>
+                    <span>{project.meta}</span>
+                  </div>
+                  <p>{project.description}</p>
+                  {expandable && (
+                    <div className="project-details">
+                      <div>
+                        {project.details && <p>{project.details}</p>}
+                        {project.steps && (
+                          <ol className="project-steps">
+                            {project.steps.map((step) => <li key={step}>{step}</li>)}
+                          </ol>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  <div className="project-links">
+                    {project.href && <a href={project.href}>{project.cta} <span aria-hidden="true">↗</span></a>}
+                    {project.report && <a href={project.report} download>Technical report <span aria-hidden="true">↓</span></a>}
+                    {project.status && <em className="project-status">{project.status}</em>}
+                    {expandable && <span className="project-hint" aria-hidden="true">Details +</span>}
+                  </div>
                 </div>
-              )}
-              <div className="project-links">
-                {project.href && <a href={project.href}>{project.cta} <span aria-hidden="true">↗</span></a>}
-                {project.report && <a href={project.report} download>Technical report <span aria-hidden="true">↓</span></a>}
-                {project.status && <em className="project-status">{project.status}</em>}
-              </div>
-            </article>
-          ))}
-          <a className="text-link more-projects" href="https://github.com/villinvic">
-            More projects on GitHub <span aria-hidden="true">→</span>
+                {project.clips && hasClips(project) && <ClipPlaylist clips={project.clips} poster={project.poster} label={project.name} />}
+              </article>
+            );
+          })}
+          <a className={moreAsTile ? 'project-card project-more' : 'text-link more-projects'} href="https://github.com/villinvic">
+            <span>More projects on GitHub <span aria-hidden="true">→</span></span>
           </a>
         </div>
       </section>
