@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ClipPlaylist } from './clip-playlist';
+import { ProjectStage } from './project-stage';
 import { EloLadder } from './elo-ladder';
 
 const SCHOLAR = 'https://scholar.google.com/citations?user=A1g8314AAAAJ&hl=en';
@@ -264,17 +264,45 @@ export default function Home() {
         <div className="section-body project-grid">
           {projectsByYear.map((project) => {
             const expandable = Boolean(project.details || project.steps);
+            const channels = [
+              ...(hasClips(project) ? [{ label: 'Gameplay', clips: project.clips }] : []),
+              ...(project.shots ? [{ label: 'Interface', images: project.shots }] : []),
+            ];
+            const staged = channels.length > 0 || Boolean(project.chart);
+            const topline = (
+              <div className="project-topline">
+                <h2>{project.name}</h2>
+                <span>{project.meta}</span>
+              </div>
+            );
+            const details = expandable && (
+              <div className="project-details">
+                <div>
+                  {project.details && <p>{project.details}</p>}
+                  {project.steps && (
+                    <ol className="project-steps">
+                      {project.steps.map((step) => <li key={step}>{step}</li>)}
+                    </ol>
+                  )}
+                </div>
+              </div>
+            );
             return (
               <article
-                className={`project-card${project.shots ? ' has-shots' : ''}`}
+                className={`project-card${staged ? ' has-stage' : ''}`}
                 key={project.name}
                 tabIndex={expandable ? 0 : undefined}
               >
-                <div className="project-text">
-                  <div className="project-topline">
-                    <h2>{project.name}</h2>
-                    <span>{project.meta}</span>
+                {staged && (
+                  <div className={`project-stage${project.chart ? ' stage-chart' : ''}`}>
+                    {topline}
+                    {channels.length > 0 && <ProjectStage channels={channels} poster={project.poster} label={project.name} />}
+                    {project.chart}
+                    {details}
                   </div>
+                )}
+                <div className="project-text">
+                  {!staged && topline}
                   <p>{project.description}</p>
                   <div className="project-links">
                     {project.href && <a href={project.href}>{project.cta} <span aria-hidden="true">↗</span></a>}
@@ -283,34 +311,7 @@ export default function Home() {
                     {expandable && <span className="project-hint" aria-hidden="true">Details +</span>}
                   </div>
                 </div>
-                {expandable && (
-                  <div className="project-details">
-                    <div>
-                      {project.details && <p>{project.details}</p>}
-                      {project.steps && (
-                        <ol className="project-steps">
-                          {project.steps.map((step) => <li key={step}>{step}</li>)}
-                        </ol>
-                      )}
-                    </div>
-                  </div>
-                )}
-                {project.shots && (
-                  <div className="project-shots">
-                    {project.shots.map((shot) => (
-                      <a href={shot.src} key={shot.src} target="_blank" rel="noreferrer">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={shot.src} alt={shot.alt} loading="lazy" />
-                      </a>
-                    ))}
-                  </div>
-                )}
-                {(hasClips(project) || project.chart) && (
-                  <div className="project-media">
-                    {project.clips && hasClips(project) && <ClipPlaylist clips={project.clips} poster={project.poster} label={project.name} />}
-                    {project.chart}
-                  </div>
-                )}
+                {!staged && details}
               </article>
             );
           })}

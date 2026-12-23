@@ -146,21 +146,40 @@ nav a:hover, .hero-links a:hover, .text-link:hover, footer a:hover { color: var(
 .project-hint { margin-left: auto; font: .7rem var(--font-geist-mono), monospace; color: var(--muted); transition: opacity .2s ease; }
 .project-card:hover .project-hint, .project-card:focus-within .project-hint { opacity: 0; }
 
-/* Row 1: text beside a side slot (screenshots, or details on hover). Row 2: video or chart, full width. */
-.project-details, .project-shots { grid-column: 2; grid-row: 1; }
-.project-shots { align-self: center; display: flex; justify-content: flex-end; gap: 14px; transition: opacity .25s ease; }
-.project-shots a { display: block; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
-.project-shots img { display: block; height: 178px; width: auto; }
-.has-shots .project-details { position: relative; z-index: 1; }
-.has-shots:hover .project-shots, .has-shots:focus-within .project-shots { opacity: .08; pointer-events: none; }
-.project-media { grid-column: 1 / -1; min-width: 0; }
+/* Cards with a video, screenshots or a chart: the visual is the card's stage, the text sits under it.
+   Hovering the card dims the stage and shows the details over it. */
+.project-card.has-stage { display: block; min-height: 0; padding: 0; overflow: hidden; }
+.project-stage { position: relative; background: #05080f; }
+.project-card.has-stage::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; z-index: 5; background: var(--cyan-bright); }
+.project-card.has-stage:nth-child(even)::before { background: var(--pink-bright); }
+.project-stage .project-topline { position: absolute; inset: 0 0 auto; z-index: 3; justify-content: flex-start; padding: 26px 32px 44px; background: linear-gradient(180deg, rgba(5, 8, 15, .82), rgba(5, 8, 15, 0)); text-shadow: 0 1px 10px rgba(3, 6, 12, .9); pointer-events: none; }
+.project-stage .project-topline > span { color: #d1d5db; }
+.stage-media { aspect-ratio: 16 / 9; }
+.stage-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.stage-media.is-shots { aspect-ratio: auto; }
+.stage-shot { display: flex; justify-content: center; padding: 84px 32px 54px; }
+.stage-shot img { display: block; max-width: 100%; max-height: 600px; width: auto; height: auto; border-radius: 4px; }
+.stage-chart { padding: 84px 32px 8px; }
+.project-stage .project-details { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; padding: 84px 32px 48px; background: rgba(5, 8, 15, .84); transform: none; align-self: stretch; color: #e5e7eb; font-size: .98rem; pointer-events: none; }
+.project-stage .project-details > div { max-width: 560px; }
+/* Pointing at the stage controls keeps the visual clear. */
+.project-card.has-stage:has(.stage-controls:hover) .project-details { opacity: 0; }
+.has-stage .project-text { padding: 22px 32px 28px; flex-direction: row; align-items: baseline; gap: 14px 36px; flex-wrap: wrap; }
+.has-stage .project-text > p { flex: 1 1 380px; max-width: none; margin: 0; font-size: 1rem; }
+.has-stage .project-links { margin: 0; padding: 0; }
+.has-stage .project-hint { margin-left: 0; }
 
-.clip-player video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; }
-.clip-dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-.clip-dots button { width: 22px; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
-.clip-dots button::after { content: ''; position: absolute; inset: 5px 0 4px; border-radius: 2px; background: var(--line); transition: background-color .18s ease; }
-.clip-dots button:hover::after { background: var(--muted); }
-.clip-dots button.is-active::after { background: var(--pink-bright); }
+.stage-controls { position: absolute; inset: auto 0 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; }
+.stage-controls button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.stage-channels { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(5, 8, 15, .72); backdrop-filter: blur(6px); }
+.stage-channels button { padding: 3px 11px; border-radius: 999px; font: .68rem var(--font-geist-mono), monospace; color: #d1d5db; }
+.stage-channels button:hover { color: #fff; }
+.stage-channels button.is-active { background: rgba(255, 255, 255, .16); color: #fff; }
+.stage-dots { display: flex; gap: 8px; margin-left: auto; }
+.stage-dots button { width: 22px; height: 14px; position: relative; }
+.stage-dots button::after { content: ''; position: absolute; inset: 6px 0 5px; border-radius: 2px; background: rgba(255, 255, 255, .45); box-shadow: 0 0 4px rgba(0, 0, 0, .6); transition: background-color .18s ease; }
+.stage-dots button:hover::after { background: rgba(255, 255, 255, .8); }
+.stage-dots button.is-active::after { background: var(--pink-bright); }
 
 .elo-ladder { margin: 0; }
 .elo-ladder svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -168,7 +187,7 @@ nav a:hover, .hero-links a:hover, .text-link:hover, footer a:hover { color: var(
 .elo-tick { fill: var(--muted); font: 10px var(--font-geist-mono), monospace; }
 .elo-bar { fill: var(--cyan-bright); opacity: .5; transition: opacity .15s ease; }
 .elo-player:hover .elo-bar { opacity: 1; }
-.elo-ladder figcaption { margin-top: 10px; color: var(--muted); font-size: .78rem; }
+.elo-ladder figcaption { margin-top: 10px; position: relative; color: var(--muted); font-size: .78rem; }
 
 .more-projects { grid-column: 1 / -1; justify-self: start; margin-top: 12px; }
 .project-status { color: var(--muted); font-style: normal; }
@@ -204,11 +223,16 @@ footer p { margin: 0; }
   .project-details > div { min-height: 0; overflow: hidden; }
   .project-details > div::before { content: ''; display: block; height: 20px; }
   .project-card:hover .project-details, .project-card:focus-within .project-details { grid-template-rows: 1fr; }
-  .project-details, .project-shots { grid-column: auto; grid-row: auto; }
-  .project-shots { justify-content: flex-start; margin-top: 24px; }
-  .project-shots img { height: 150px; }
-  .has-shots:hover .project-shots, .has-shots:focus-within .project-shots { opacity: 1; pointer-events: auto; }
-  .project-media { margin-top: 24px; }
+  /* Too little room over a small stage: details unroll under it instead. */
+  .project-stage .project-details { position: static; display: grid; align-items: stretch; padding: 0 25px; background: none; backdrop-filter: none; font-size: .92rem; pointer-events: auto; }
+  .project-stage .project-details > div::before { height: 18px; }
+  .stage-chart .project-details { padding: 0; }
+  .project-stage .project-topline { padding: 20px 25px 36px; }
+  .stage-shot { padding: 66px 12px 48px; }
+  .stage-chart { padding: 74px 25px 4px; }
+  .stage-controls { position: static; margin-top: -40px; padding: 0 25px; height: 40px; position: relative; }
+  .has-stage .project-text { padding: 20px 25px 24px; }
+  .has-stage .project-text > p { flex-basis: 100%; }
   footer { grid-template-columns: 1fr auto; min-height: 0; }
 }
 @media (max-width: 520px) {
