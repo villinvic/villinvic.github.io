@@ -146,29 +146,29 @@ nav a:hover, .hero-links a:hover, .text-link:hover, footer a:hover { color: var(
 .project-hint { margin-left: auto; font: .7rem var(--font-geist-mono), monospace; color: var(--muted); transition: opacity .2s ease; }
 .project-card:hover .project-hint, .project-card:focus-within .project-hint { opacity: 0; }
 
-/* A figure fills the right half and gives way to the details on hover. */
-.project-details, .project-figure { grid-column: 2; grid-row: 1; }
-.project-figure { align-self: center; width: 100%; height: auto; border-radius: 6px; transition: opacity .25s ease; }
-.has-figure .project-details { position: relative; z-index: 1; }
-.has-figure:hover .project-figure, .has-figure:focus-within .project-figure { opacity: .1; }
+/* Row 1: text beside a side slot (screenshots, or details on hover). Row 2: video or chart, full width. */
+.project-details, .project-shots { grid-column: 2; grid-row: 1; }
+.project-shots { align-self: center; display: flex; justify-content: flex-end; gap: 14px; transition: opacity .25s ease; }
+.project-shots a { display: block; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+.project-shots img { display: block; height: 178px; width: auto; }
+.has-shots .project-details { position: relative; z-index: 1; }
+.has-shots:hover .project-shots, .has-shots:focus-within .project-shots { opacity: .08; pointer-events: none; }
+.project-media { grid-column: 1 / -1; min-width: 0; }
 
-/* A project with clips plays them as the card's backdrop. */
-.project-feature { overflow: hidden; min-height: 0; aspect-ratio: 16 / 9; background: #05080f; backdrop-filter: none; }
-.project-feature .project-text { position: relative; z-index: 1; text-shadow: 0 1px 12px rgba(3, 6, 12, .95), 0 0 2px rgba(3, 6, 12, .8); }
-.project-feature .project-topline > span { color: #d1d5db; }
-.project-feature .project-details { position: relative; z-index: 1; align-self: end; margin-bottom: 34px; padding: 18px 20px; border-radius: 6px; background: rgba(5, 8, 15, .82); backdrop-filter: blur(10px); color: #e5e7eb; }
-.clip-backdrop { position: absolute; inset: 0; z-index: 0; }
-.clip-backdrop video { width: 100%; height: 100%; display: block; object-fit: cover; }
-.clip-still { position: absolute; inset: 0 0 0 auto; width: 56%; height: 100%; padding: 26px 30px 44px 0; object-fit: contain; object-position: right center; }
-/* Only the text side is shaded; the rest of the clip stays clear. */
-.clip-backdrop::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(5, 8, 15, .88) 0%, rgba(5, 8, 15, .7) 30%, rgba(5, 8, 15, 0) 58%); }
-.project-feature::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; z-index: 2; background: var(--cyan-bright); }
-.project-feature:nth-child(even)::before { background: var(--pink-bright); }
-.clip-dots { position: absolute; right: 24px; bottom: 16px; z-index: 2; display: flex; gap: 8px; }
+.clip-player video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; }
+.clip-dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
 .clip-dots button { width: 22px; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
-.clip-dots button::after { content: ''; position: absolute; inset: 5px 0 4px; border-radius: 2px; background: rgba(255, 255, 255, .45); box-shadow: 0 0 4px rgba(0, 0, 0, .6); transition: background-color .18s ease; }
-.clip-dots button:hover::after { background: rgba(255, 255, 255, .6); }
+.clip-dots button::after { content: ''; position: absolute; inset: 5px 0 4px; border-radius: 2px; background: var(--line); transition: background-color .18s ease; }
+.clip-dots button:hover::after { background: var(--muted); }
 .clip-dots button.is-active::after { background: var(--pink-bright); }
+
+.elo-ladder { margin: 0; }
+.elo-ladder svg { display: block; width: 100%; height: auto; overflow: visible; }
+.elo-grid { stroke: var(--line); stroke-width: 1; }
+.elo-tick { fill: var(--muted); font: 10px var(--font-geist-mono), monospace; }
+.elo-bar { fill: var(--cyan-bright); opacity: .5; transition: opacity .15s ease; }
+.elo-player:hover .elo-bar { opacity: 1; }
+.elo-ladder figcaption { margin-top: 10px; color: var(--muted); font-size: .78rem; }
 
 .more-projects { grid-column: 1 / -1; justify-self: start; margin-top: 12px; }
 .project-status { color: var(--muted); font-style: normal; }
@@ -204,16 +204,11 @@ footer p { margin: 0; }
   .project-details > div { min-height: 0; overflow: hidden; }
   .project-details > div::before { content: ''; display: block; height: 20px; }
   .project-card:hover .project-details, .project-card:focus-within .project-details { grid-template-rows: 1fr; }
-  /* On narrow screens the clip sits unshaded on top of the card, with the text below it. */
-  .project-feature { aspect-ratio: auto; padding-top: 0; }
-  .project-feature .project-text { text-shadow: none; }
-  .project-feature .project-details { margin: 0; padding: 0; background: none; backdrop-filter: none; }
-  .clip-backdrop { position: relative; inset: auto; order: -1; margin: 0 -32px 26px; aspect-ratio: 16 / 9; }
-  .clip-backdrop::after { display: none; }
-  .clip-still { width: 100%; padding: 14px; object-position: center; }
-  .project-details, .project-figure { grid-column: auto; grid-row: auto; }
-  .project-figure { margin-top: 24px; }
-  .has-figure:hover .project-figure, .has-figure:focus-within .project-figure { opacity: 1; }
+  .project-details, .project-shots { grid-column: auto; grid-row: auto; }
+  .project-shots { justify-content: flex-start; margin-top: 24px; }
+  .project-shots img { height: 150px; }
+  .has-shots:hover .project-shots, .has-shots:focus-within .project-shots { opacity: 1; pointer-events: auto; }
+  .project-media { margin-top: 24px; }
   footer { grid-template-columns: 1fr auto; min-height: 0; }
 }
 @media (max-width: 520px) {
@@ -224,7 +219,5 @@ footer p { margin: 0; }
   .portrait { width: 100%; height: 100%; max-width: none; }
   .publication { grid-template-columns: 46px 1fr auto; gap: 12px; }
   .project-card { padding: 25px; }
-  .project-feature { padding-top: 0; }
-  .clip-backdrop { margin-inline: -25px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .abstract, .project-details { transition: none; } }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ClipPlaylist } from './clip-playlist';
+import { EloLadder } from './elo-ladder';
 
 const SCHOLAR = 'https://scholar.google.com/citations?user=A1g8314AAAAJ&hl=en';
 
@@ -122,8 +123,8 @@ type Project = {
   status?: string;
   clips?: string[];
   poster?: string;
-  stills?: string[];
-  figure?: { src: string; alt: string };
+  shots?: { src: string; alt: string }[];
+  chart?: ReactNode;
 };
 
 const projects: Project[] = [
@@ -139,7 +140,10 @@ const projects: Project[] = [
     report: '/SeedSmash-Technical-Report.pdf',
     clips: [1, 2, 3, 4].map((n) => `/clips/seedsmash-${n}.mp4`),
     poster: '/clips/seedsmash-poster.jpg',
-    stills: ['/projects/seedsmash-bot-editor.jpg', '/projects/seedsmash-bot-stats.jpg'],
+    shots: [
+      { src: '/projects/seedsmash-bot-editor.jpg', alt: 'SeedSmash bot customisation panel' },
+      { src: '/projects/seedsmash-bot-stats.jpg', alt: 'SeedSmash bot statistics page' },
+    ],
   },
   {
     name: 'Atalante',
@@ -170,7 +174,7 @@ const projects: Project[] = [
     details:
       'Combines population-based training, genetic operators (mutation, crossover), and simulated tournaments. Players are trained with V-trace and ranked by Elo.',
     href: 'https://github.com/villinvic/Georges',
-    figure: { src: '/projects/georges-population-elo.png', alt: 'Elo ratings of the Georges population, one icon per player.' },
+    chart: <EloLadder />,
     cta: 'View on GitHub',
   },
 ];
@@ -262,7 +266,7 @@ export default function Home() {
             const expandable = Boolean(project.details || project.steps);
             return (
               <article
-                className={`project-card${hasClips(project) ? ' project-feature' : ''}${project.figure ? ' has-figure' : ''}`}
+                className={`project-card${project.shots ? ' has-shots' : ''}`}
                 key={project.name}
                 tabIndex={expandable ? 0 : undefined}
               >
@@ -291,11 +295,22 @@ export default function Home() {
                     </div>
                   </div>
                 )}
-                {project.figure && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="project-figure" src={project.figure.src} alt={project.figure.alt} loading="lazy" />
+                {project.shots && (
+                  <div className="project-shots">
+                    {project.shots.map((shot) => (
+                      <a href={shot.src} key={shot.src} target="_blank" rel="noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={shot.src} alt={shot.alt} loading="lazy" />
+                      </a>
+                    ))}
+                  </div>
                 )}
-                {project.clips && hasClips(project) && <ClipPlaylist clips={project.clips} stills={project.stills} poster={project.poster} label={project.name} />}
+                {(hasClips(project) || project.chart) && (
+                  <div className="project-media">
+                    {project.clips && hasClips(project) && <ClipPlaylist clips={project.clips} poster={project.poster} label={project.name} />}
+                    {project.chart}
+                  </div>
+                )}
               </article>
             );
           })}
