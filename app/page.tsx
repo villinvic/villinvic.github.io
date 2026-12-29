@@ -32,7 +32,8 @@ const bioRight: ReactNode[] = [
 
 const bioLeft: ReactNode[] = [
   <>
-    <strong>Beyond standard research</strong>, I work on solving notoriously hard video games with AI
+    <strong>I have worked on reinforcement learning since 2019</strong>, mainly through games. Beyond
+    standard research, I work on solving notoriously hard video games with AI
     (Minecraft, Super Smash Bros. Melee, Pokémon Red, …) under human constraints, e.g. no privileged
     actions or information, and realistic reaction times. I have two reasons for this. (1) These
     games are incredible testbeds for research: they demand complex strategies, and getting agents to
