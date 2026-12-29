@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { ProjectStage } from './project-stage';
+import { HeroFootage } from './hero-footage';
+import { EntryList, type Entry } from './entry-list';
+import type { MediaItem } from './project-media';
 import { EloLadder } from './elo-ladder';
 
 const SCHOLAR = 'https://scholar.google.com/citations?user=A1g8314AAAAJ&hl=en';
 
 const hero = {
   intro:
-    'I\'m Victor, a machine learning researcher working on reinforcement, imitation, and reward learning, and multi-agent systems.',
+    'I\'m Victor, a machine learning researcher working on reinforcement, imitation, reward, and multi-agent learning.',
 };
 
 const bioRight: ReactNode[] = [
@@ -111,83 +113,109 @@ const publications: Publication[] = [
   },
 ];
 
-type Project = {
-  name: string;
-  meta: string;
-  description: string;
-  details?: string;
-  steps?: string[];
-  href?: string;
-  cta?: string;
-  report?: string;
-  status?: string;
-  clips?: string[];
-  poster?: string;
-  shots?: { src: string; alt: string }[];
-  chart?: ReactNode;
-};
+const clip = (name: string, label: string, caption: string): MediaItem => ({
+  src: `/clips/${name}-lite.mp4`,
+  full: `/clips/${name}.mp4`,
+  poster: `/clips/${name}.jpg`,
+  label,
+  caption,
+});
 
-const projects: Project[] = [
+const projects: Entry[] = [
   {
     name: 'SeedSmash',
-    meta: '2022—Present',
+    meta: ['2022—Present'],
     description:
       'An open tournament where anyone designs a reinforcement learning agent, watches it learn, and sees it compete in Super Smash Bros. Melee.',
     details:
       'Agents are recurrent networks that pick from a 50-dimensional action space 20 times per second, on rich observations delayed by 200 ms to emulate human reaction time. Training generates nearly 3 hours of gameplay per minute and covers up to 15 agents at once. The population has to stay stable as it learns: dominant agents must keep performing, and dominated ones must keep improving against stronger opponents instead of giving up.',
-    href: 'https://seedsmash.ai',
-    cta: 'Visit SeedSmash',
-    report: '/SeedSmash-Technical-Report.pdf',
-    clips: [1, 2, 3, 4].map((n) => `/clips/seedsmash-${n}.mp4`),
-    poster: '/clips/seedsmash-poster.jpg',
-    shots: [
-      { src: '/projects/seedsmash-bot-editor.jpg', alt: 'SeedSmash bot customisation panel' },
-      { src: '/projects/seedsmash-bot-stats.jpg', alt: 'SeedSmash bot statistics page' },
+    clips: [
+      clip('seedsmash-1', 'Luigi combo', 'Combos adapt to each character and opponent.'),
+      clip('seedsmash-2', 'Pikachu pressure', 'Keeping the opponent on the defensive.'),
+      clip('seedsmash-3', 'Fox waveshine', 'A notoriously hard technique, chained repeatedly.'),
+      clip('seedsmash-4', 'Falco combo', 'An unusual sequence, learned by the agent.'),
     ],
+    shots: [
+      { src: '/projects/seedsmash-bot-editor.jpg', alt: 'Bot customisation' },
+      { src: '/projects/seedsmash-bot-stats.jpg', alt: 'Bot statistics' },
+    ],
+    links: [{ label: 'Visit SeedSmash', href: 'https://seedsmash.ai' }, { label: 'Technical report', href: '/SeedSmash-Technical-Report.pdf', download: true }],
   },
   {
     name: 'Atalante',
-    meta: '2026—Present',
+    meta: ['2026—Present', 'To be publicly revealed soon'],
     description:
       'A 20-million-parameter model that speedruns Minecraft from pixels. It may soon be the first AI agent to finish the game consistently in under 10 minutes.',
-    details: 'Random Seed Glitchless, official MCSR format. The training pipeline has three stages.',
+    details: 'Random Seed Glitchless, official MCSR format. Each clip starts partway through a recorded human run, and the agent plays on its own from there. The training pipeline has three stages.',
     steps: [
       'Label 12,000 hours of top human speedrunner gameplay with keyboard and mouse inputs, using an inverse dynamics model.',
       'Pretrain a behaviour model on those labels with behavioural cloning.',
       'Fine-tune with RL on binary rewards, using the human dataset as a curriculum of increasingly hard tasks.',
     ],
-    status: 'To be publicly revealed soon.',
+    clips: [
+      clip('atalante-overworld', 'Overworld', 'Looting a desert temple, then crafting.'),
+      clip('atalante-nether', 'Nether', 'Bridging a lava lake, then tunnelling through netherrack.'),
+      clip('atalante-fortress', 'Fortress', 'Fighting blazes at their spawner.'),
+      clip('atalante-blind', 'Blind travel', 'Through the portal, then more blazes at a fortress.'),
+      clip('atalante-stronghold', 'Stronghold', 'Searching for the portal to the End.'),
+      clip('atalante-dragon', 'Dragon', 'A pearl, a pillar up to the perch, and the first beds.'),
+    ],
+    links: [],
   },
   {
     name: 'Polaris',
-    meta: '2024—2026',
+    meta: ['2024—2026'],
     description: 'The deep multi-agent reinforcement learning framework behind SeedSmash and my research.',
     details:
       'Modular and distributed, with asynchronous rollouts, batched inference, adaptive policies, and large-scale multi-agent experiments.',
-    href: 'https://github.com/villinvic/Polaris',
-    cta: 'View on GitHub',
+    links: [{ label: 'View on GitHub', href: 'https://github.com/villinvic/Polaris' }],
+  },
+  {
+    name: 'DeepRed',
+    meta: ['2024—2025'],
+    description: 'A reinforcement learning agent that plays Pokémon Red, a very long horizon game with sparse rewards.',
+    details:
+      'Trained via reinforcement learning and automated curriculum generation. Unlike the other agents here, it has no opponents to train against and no human runs to imitate, so the difficulty is getting far enough to learn anything new. As it explores, the agent saves the game at the new places it reaches. Training then restarts from those saves, more often from the ones where it does worst.',
+    framed: true,
+    clips: [
+      clip('deepred-1', 'Nugget Bridge', 'Trainer battles on Route 25.'),
+      clip('deepred-2', 'Misty', 'Charizard wins the second badge.'),
+      clip('deepred-3', 'S.S. Anne', 'Charmeleon evolves, and the captain hands over Cut.'),
+      clip('deepred-4', 'Lt. Surge', 'Taking on the Vermilion gym.'),
+      clip('deepred-5', 'Lavender', 'Out of Rock Tunnel, through Lavender Town.'),
+    ],
+    links: [{ label: 'View on GitHub', href: 'https://github.com/villinvic/deepred' }],
   },
   {
     name: 'Georges',
-    meta: '2021—2022',
+    meta: ['2021—2022'],
     description: 'The predecessor of SeedSmash: evolutionary reinforcement learning for 2 vs 2 Super Smash Bros. Melee.',
     details:
       'Combines population-based training, genetic operators (mutation, crossover), and simulated tournaments. Players are trained with V-trace and ranked by Elo.',
-    href: 'https://github.com/villinvic/Georges',
     chart: <EloLadder />,
-    cta: 'View on GitHub',
+    chartLabel: 'Elo ladder',
+    links: [{ label: 'View on GitHub', href: 'https://github.com/villinvic/Georges' }],
   },
 ];
 
-const hasClips = (project: Project) => Boolean(project.clips?.length);
-// Most recent first, by start year, like the publication list.
 // Display order, chosen by hand: the current project first, then SeedSmash and the framework behind it.
-const projectOrder = ['Atalante', 'SeedSmash', 'Polaris', 'Georges'];
-const projectsByYear = [...projects].sort((a, b) => projectOrder.indexOf(a.name) - projectOrder.indexOf(b.name));
+const projectOrder = ['Atalante', 'SeedSmash', 'Polaris', 'DeepRed', 'Georges'];
+const orderedProjects = [...projects].sort((a, b) => projectOrder.indexOf(a.name) - projectOrder.indexOf(b.name));
+
+// Papers and projects are shown by the same list, so they read and behave the same way.
+const papers: Entry[] = publications.map(({ year, title, venue, note, highlight, href, abstract }) => ({
+  name: title,
+  meta: [year, venue, ...(note ? [note] : [])],
+  highlight,
+  abstract,
+  links: href ? [{ label: 'Read the paper', href }] : [],
+}));
 
 export default function Home() {
   return (
     <main>
+      <div className="hero-wrap">
+      <HeroFootage />
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="Victor Villin, home">Victor Villin</a>
         <nav aria-label="Main navigation">
@@ -211,116 +239,33 @@ export default function Home() {
           </div>
         </div>
         <figure className="portrait-wrap">
-          <img className="portrait" src="/victor-villin.jpg" alt="Victor Villin smiling at a conference" width="360" height="360" />
+          <img className="portrait" src="/victor-villin-680.jpg" alt="Victor Villin smiling at a conference" width="360" height="360" />
         </figure>
       </section>
+      </div>
 
-      <section className="section research-section" id="research">
-        <p className="section-label">Research</p>
-        <div className="section-body intro-grid">
-          <p className="statement">
-            I study how AI can learn what people want by watching them act, and how it can stay
-            reliable alongside partners it has never met.
-          </p>
-          <div className="research-notes notes-right">
-            {bioRight.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-          </div>
-          <div className="research-notes notes-left">
-            {bioLeft.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-          </div>
+      <section className="section" id="research">
+        <h2 className="section-label">Research</h2>
+        <div className="research-notes">
+          <div>{bioRight.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+          <div>{bioLeft.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
         </div>
       </section>
 
-      <section className="section split" id="publications">
-        <p className="section-label">Selected publications</p>
-        <div className="section-body publication-list">
-          {publications.map((publication) => (
-            <article className="publication" key={publication.title} tabIndex={publication.abstract ? 0 : undefined}>
-              <span className="pub-year">{publication.year}</span>
-              <div>
-                <h3>
-                  {publication.href ? <a href={publication.href}>{publication.title}</a> : publication.title}
-                </h3>
-                <small>
-                  {publication.venue}
-                  {publication.note && <> · {publication.note}</>}
-                  {publication.highlight && <> · <span className="oral">{publication.highlight}</span></>}
-                </small>
-                {publication.abstract && (
-                  <div className="abstract">
-                    <p><span className="abstract-label">Abstract</span>{publication.abstract}</p>
-                  </div>
-                )}
-              </div>
-              {publication.href && <a className="arrow" href={publication.href} aria-hidden="true" tabIndex={-1}>↗</a>}
-            </article>
-          ))}
-          <a className="text-link" href={SCHOLAR}>
-            All publications on Google Scholar <span aria-hidden="true">→</span>
-          </a>
+      <section className="section panel" id="publications">
+        <div className="panel-head">
+          <h2 className="section-label">Selected publications</h2>
+          <a className="text-link" href={SCHOLAR}>All on Scholar <span aria-hidden="true">↗</span></a>
         </div>
+        <EntryList entries={papers} />
       </section>
 
-      <section className="section split" id="projects">
-        <p className="section-label">Selected projects</p>
-        <div className="section-body project-grid">
-          {projectsByYear.map((project) => {
-            const expandable = Boolean(project.details || project.steps);
-            const channels = [
-              ...(hasClips(project) ? [{ label: 'Gameplay', clips: project.clips }] : []),
-              ...(project.shots ? [{ label: 'Interface', images: project.shots }] : []),
-            ];
-            const staged = channels.length > 0 || Boolean(project.chart);
-            const topline = (
-              <div className="project-topline">
-                <h2>{project.name}</h2>
-                <span>{project.meta}</span>
-              </div>
-            );
-            const details = expandable && (
-              <div className="project-details">
-                <div>
-                  {project.details && <p>{project.details}</p>}
-                  {project.steps && (
-                    <ol className="project-steps">
-                      {project.steps.map((step) => <li key={step}>{step}</li>)}
-                    </ol>
-                  )}
-                </div>
-              </div>
-            );
-            return (
-              <article
-                className={`project-card${staged ? ' has-stage' : ''}`}
-                key={project.name}
-                tabIndex={expandable ? 0 : undefined}
-              >
-                {staged && (
-                  <div className={`project-stage${project.chart ? ' stage-chart' : ''}`}>
-                    {topline}
-                    {channels.length > 0 && <ProjectStage channels={channels} poster={project.poster} label={project.name}>{details}</ProjectStage>}
-                    {project.chart}
-                    {project.chart && details}
-                  </div>
-                )}
-                <div className="project-text">
-                  {!staged && topline}
-                  <p>{project.description}</p>
-                  <div className="project-links">
-                    {project.href && <a href={project.href}>{project.cta} <span aria-hidden="true">↗</span></a>}
-                    {project.report && <a href={project.report} download>Technical report <span aria-hidden="true">↓</span></a>}
-                    {project.status && <em className="project-status">{project.status}</em>}
-                    {expandable && <span className="project-hint" aria-hidden="true">Details +</span>}
-                  </div>
-                </div>
-                {!staged && details}
-              </article>
-            );
-          })}
-          <a className="text-link more-projects" href="https://github.com/villinvic">
-            <span>More projects on GitHub <span aria-hidden="true">→</span></span>
-          </a>
+      <section className="section panel" id="projects">
+        <div className="panel-head">
+          <h2 className="section-label">Selected projects</h2>
+          <a className="text-link" href="https://github.com/villinvic">More on GitHub <span aria-hidden="true">↗</span></a>
         </div>
+        <EntryList entries={orderedProjects} />
       </section>
 
       <footer>
