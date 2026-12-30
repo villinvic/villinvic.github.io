@@ -146,7 +146,7 @@ const projects: Entry[] = [
     name: 'Atalante',
     meta: ['2026—Present', 'To be publicly revealed soon'],
     description:
-      'A 20-million-parameter model that speedruns Minecraft from pixels. It already finishes the game in under 10 minutes on some seeds, and may soon be the first AI agent to do so consistently.',
+      'A 20-million-parameter model that speedruns Minecraft from pixels. It has not finished a full run yet, but it already completes each split of the speedrun on some seeds, and is getting close to finishing the whole game in under 10 minutes.',
     details: 'Random Seed Glitchless, official MCSR format. Each clip starts partway through a recorded human run, and the agent plays on its own from there. The training pipeline has three stages.',
     steps: [
       'Label 12,000 hours of top human speedrunner gameplay with keyboard and mouse inputs, using an inverse dynamics model.',
