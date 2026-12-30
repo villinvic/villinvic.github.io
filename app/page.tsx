@@ -67,7 +67,7 @@ const publications: Publication[] = [
     title: 'Reward Distillation',
     venue: 'Work in progress',
     abstract:
-      'Inverse reinforcement learning (IRL) is a min-max problem whose inner step is itself reinforcement learning. With a neural reward, that inner step is unstable under a moving target. Reward distillation removes the inner problem. It clones the expert, then fits the reward under which the clone least wants to deviate after one improvement step, a single convex optimisation. We prove that it recovers a reward explaining the expert, even an arbitrarily suboptimal one, with guarantees inherited from behavioural cloning. We also show that rewards can be taken linear in the clone’s features. On the full Atari suite, where standard IRL fails or needs careful tuning, it performs best without needing any.',
+      'Inverse reinforcement learning (IRL) is a min-max problem whose inner step is itself reinforcement learning. With a neural reward, that inner step is unstable under a moving target. Reward distillation removes the inner problem. It clones the expert, then fits the reward under which the clone least wants to deviate after one improvement step, a single convex optimisation. We prove that it recovers the correct reward, with convergence rates inherited from behavioural cloning. We also show that rewards can be taken linear in the clone’s features. On the full Atari suite, where standard IRL fails or needs careful tuning, it performs best without needing any.',
   },
   {
     year: '2026',
